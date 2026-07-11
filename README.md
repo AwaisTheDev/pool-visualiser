@@ -1,54 +1,71 @@
 # Pool Visualiser
 
-Web-based pool visualiser: upload a pool photo, select the deck area, choose a style, and get an AI-generated renovation preview. Lead capture form for quote requests.
+Upload a pool photo, pick a deck style, and get an AI renovation preview. Includes a quote request form.
+
+**Flow:** Upload → Style & Generate → Result → Quote
 
 ## Quick start
 
 ```bash
 # Backend
 cd backend && npm install && cp .env.example .env
-# Add REPLICATE_API_TOKEN, SENDGRID_API_KEY (optional), NOTIFICATION_EMAIL to .env
+# Add REPLICATE_API_TOKEN, SENDGRID_API_KEY (optional), NOTIFICATION_EMAIL
 
 # Frontend
-cd frontend && npm install
+cd frontend && npm install && cp .env.example .env
 
 # Run (two terminals)
 cd backend && npm run dev    # http://localhost:3001
 cd frontend && npm run dev   # http://localhost:5173
 ```
 
-Open http://localhost:5173 and go through: Upload → Select area (point tool) → Choose style → Generate → Get quote.
+## Deploy
+
+**Vercel (frontend) + Render (backend):** see [DEPLOY.md](./DEPLOY.md)
+
+## Project structure
+
+```
+frontend/src/
+  api/           API client
+  components/    Upload, Style, Generate, Result, Quote
+  hooks/         Embed config, generation progress
+  pages/         VisualiserPage (wizard orchestrator)
+  utils/         Errors, generation limits
+  constants.js   Shared constants
+
+backend/src/
+  config/        Environment
+  middleware/    CORS, upload, rate limit, errors
+  routes/        upload, generate, enquiry
+  services/      image validation, AI generate, email
+  utils/         Sharp, HEIC, cache, logging
+```
+
+## API
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/api/health` | GET | Health check |
+| `/api/upload/validate` | POST | Validate uploaded image |
+| `/api/generate` | POST | AI renovation preview |
+| `/api/enquiry` | POST | Quote form → SendGrid |
 
 ## Embedding
 
-**Script tag (primary)**
-
 ```html
 <script
-  src="https://your-frontend.vercel.app/embed.js"
+  src="https://your-app.vercel.app/embed.js"
   data-notification-email="leads@yourbusiness.com.au"
   data-brand-color="#0ea5e9"
   data-company-name="Blue Lagoon Pools"
   data-logo-url="https://yourbusiness.com.au/logo.png"
-  data-max-generations="3"
-  data-form-webhook="https://your-crm.com/webhook">
+  data-privacy-url="https://yourbusiness.com.au/privacy"
+  data-max-generations="3">
 </script>
-```
-
-**Iframe fallback**
-
-```html
-<iframe src="https://your-frontend.vercel.app" width="100%" height="800" frameborder="0"></iframe>
 ```
 
 ## Tech stack
 
-- **Frontend:** React 18, Vite, Tailwind, Konva (selection canvas)
-- **Backend:** Node.js, Express, Sharp, Replicate (SAM 2 / Nano Banana Pro), SendGrid
-
-## Project structure
-
-- `frontend/` — React app (5-step flow: Upload, Select area, Style, Generate, Quote)
-- `backend/` — API: `/api/upload/validate`, `/api/mask`, `/api/generate`, `/api/enquiry`
-
-See [PRD.md](./PRD.md) for full product and technical requirements.
+- **Frontend:** React 18, Vite, Tailwind
+- **Backend:** Node.js, Express, Sharp, Replicate (Nano Banana Pro), SendGrid

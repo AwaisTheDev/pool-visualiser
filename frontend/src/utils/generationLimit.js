@@ -21,3 +21,11 @@ export function incrementGenerationCount() {
 export function canGenerate(maxGenerations = 3) {
   return getGenerationCount() < maxGenerations;
 }
+
+export function resetGenerationCount() {
+  try {
+    sessionStorage.removeItem(KEY);
+  } catch {
+    // ignore
+  }
+}

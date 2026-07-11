@@ -74,13 +74,3 @@ export async function prepareForApi(imageBuffer) {
     .png()
     .toBuffer();
 }
-
-/**
- * Resize mask to match target dimensions (1024x1024).
- */
-export async function resizeMask(maskBuffer, width = GEN_SIZE, height = GEN_SIZE) {
-  return await sharp(maskBuffer)
-    .resize(width, height, { fit: 'fill' })
-    .png()
-    .toBuffer();
-}

@@ -1,0 +1,29 @@
+# Render Blueprint — import this repo in Render Dashboard → New → Blueprint
+# Set secret env vars in the Render UI after the service is created.
+
+services:
+  - type: web
+    name: pool-visualiser-api
+    runtime: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_ENV
+        value: production
+      - key: GENERATE_OUTPUT_RESOLUTION
+        value: 1K
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "1"
+      - key: REPLICATE_API_TOKEN
+        sync: false
+      - key: SENDGRID_API_KEY
+        sync: false
+      - key: NOTIFICATION_EMAIL
+        sync: false
+      - key: FRONTEND_ORIGIN
+        sync: false

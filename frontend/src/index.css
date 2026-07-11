@@ -15,3 +15,21 @@ body {
 #root {
   min-height: 100vh;
 }
+
+@layer components {
+  .btn-primary {
+    @apply py-3 px-4 rounded-xl font-semibold text-white bg-brand shadow-sm transition-all duration-200 ease-out hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 active:scale-[0.99];
+  }
+
+  .btn-secondary {
+    @apply px-4 py-2 rounded-xl font-semibold border border-slate-300 bg-white hover:bg-slate-50;
+  }
+
+  .input {
+    @apply w-full px-3 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-cyan-200;
+  }
+
+  .input-readonly {
+    @apply w-full px-3 py-2.5 border border-slate-200 rounded-xl bg-slate-50 text-slate-600;
+  }
+}

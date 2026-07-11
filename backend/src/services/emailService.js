@@ -1,4 +1,5 @@
 import sgMail from '@sendgrid/mail';
+import { env } from '../config/env.js';
 import { logger } from '../utils/logger.js';
 
 export async function sendLeadEmail({
@@ -14,11 +15,12 @@ export async function sendLeadEmail({
   imageBase64,
   timestamp,
 }) {
-  if (!process.env.SENDGRID_API_KEY) {
+  if (!env.sendgridKey) {
     logger.warn('SENDGRID_API_KEY not set; skipping email');
     return;
   }
-  sgMail.setApiKey(process.env.SENDGRID_API_KEY);
+
+  sgMail.setApiKey(env.sendgridKey);
 
   const html = `
     <h2>New Pool Renovation Enquiry</h2>
@@ -33,13 +35,11 @@ export async function sendLeadEmail({
     ${imageBase64 ? `<p><strong>Generated preview:</strong><br/><img src="data:image/png;base64,${imageBase64}" alt="Preview" style="max-width:400px;height:auto;"/></p>` : ''}
   `;
 
-  const msg = {
-    to: to || process.env.NOTIFICATION_EMAIL,
-    from: process.env.SENDGRID_FROM || 'noreply@poolvisualiser.com',
+  await sgMail.send({
+    to: to || env.notificationEmail,
+    from: env.sendgridFrom,
     replyTo: replyTo || email,
     subject: `Pool renovation enquiry from ${customerName}`,
     html,
-  };
-
-  await sgMail.send(msg);
+  });
 }

@@ -1,52 +1,42 @@
 import { useState, useRef } from 'react';
-import { validateImage } from '../../api/visualiser';
-import { getUserMessage } from '../../utils/errorMessages';
-import ErrorDisplay, { formatErrorDetail } from '../ErrorDisplay';
+import { validateImage } from '../../api/index.js';
+import { ACCEPTED_IMAGE_INPUT, ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES, WARNING_MESSAGES } from '../../constants.js';
+import { getUserMessage, formatErrorDetail } from '../../utils/errors.js';
+import ErrorDisplay from '../ErrorDisplay.jsx';
 
-const ACCEPT = 'image/jpeg,image/png,image/heic,image/heif';
-const MAX_SIZE = 10 * 1024 * 1024;
-
-const WARNING_MESSAGES = {
-  BLUR: 'Your photo looks a little blurry, so the preview may be less accurate.',
-  DARK: 'The photo is quite dark, which can affect preview quality.',
-  BRIGHT: 'The photo is very bright, which can affect preview quality.',
-};
-
-export default function ImageUpload({ onDone, initialPreview }) {
-  const [file, setFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState(initialPreview || null);
-  const [warnings, setWarnings] = useState([]);
+export default function ImageUpload({ onDone }) {
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [errorDetail, setErrorDetail] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [warnings, setWarnings] = useState([]);
   const inputRef = useRef(null);
 
   const handleFileChange = async (e) => {
-    const f = e.target.files?.[0];
-    if (!f) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
+
     setError(null);
     setErrorDetail(null);
     setWarnings([]);
 
-    if (!['image/jpeg', 'image/png', 'image/heic', 'image/heif'].includes(f.type)) {
+    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       setError(getUserMessage('WRONG_FORMAT'));
       return;
     }
-    if (f.size > MAX_SIZE) {
+    if (file.size > MAX_UPLOAD_BYTES) {
       setError(getUserMessage('FILE_TOO_LARGE'));
       return;
     }
 
     setLoading(true);
     try {
-      const data = await validateImage(f);
-      const w = (data.warnings || []).map((code) => WARNING_MESSAGES[code] || code);
-      setWarnings(w);
-      setFile(f);
-      const nextPreviewUrl = URL.createObjectURL(f);
-      setPreviewUrl(nextPreviewUrl);
-      // Move to the next step automatically after successful validation.
-      onDone(f, nextPreviewUrl, w);
+      const data = await validateImage(file);
+      const mappedWarnings = (data.warnings || []).map((code) => WARNING_MESSAGES[code] || code);
+      setWarnings(mappedWarnings);
+      const url = URL.createObjectURL(file);
+      setPreviewUrl(url);
+      onDone(file, url, mappedWarnings);
     } catch (err) {
       setError(getUserMessage(err.message) || 'Validation failed. Please try again.');
       setErrorDetail(formatErrorDetail(err));
@@ -61,6 +51,7 @@ export default function ImageUpload({ onDone, initialPreview }) {
         <h2 className="text-lg md:text-xl font-semibold text-slate-900">Upload your pool photo</h2>
         <p className="text-sm text-slate-500">Get a quick visual preview of your renovated pool area.</p>
       </div>
+
       <div
         className="border-2 border-dashed border-slate-300 rounded-2xl p-8 md:p-10 text-center hover:border-brand hover:bg-slate-50/70 transition-all cursor-pointer"
         onClick={() => inputRef.current?.click()}
@@ -71,7 +62,7 @@ export default function ImageUpload({ onDone, initialPreview }) {
         <input
           ref={inputRef}
           type="file"
-          accept={ACCEPT}
+          accept={ACCEPTED_IMAGE_INPUT}
           className="hidden"
           onChange={handleFileChange}
           disabled={loading}
@@ -99,8 +90,8 @@ export default function ImageUpload({ onDone, initialPreview }) {
 
       {warnings.length > 0 && (
         <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
-          {warnings.map((msg, i) => (
-            <p key={i} className="text-amber-900 text-sm">{msg}</p>
+          {warnings.map((msg) => (
+            <p key={msg} className="text-amber-900 text-sm">{msg}</p>
           ))}
         </div>
       )}
