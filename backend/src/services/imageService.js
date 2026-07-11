@@ -16,7 +16,6 @@ export async function validateUpload(buffer) {
   const meta = await validateResolution(normalized);
   const warnings = await qualityChecks(normalized);
   return {
-    buffer: normalized,
     width: meta.width,
     height: meta.height,
     warnings,

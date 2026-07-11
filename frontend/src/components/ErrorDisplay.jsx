@@ -1,7 +1,3 @@
-import { formatErrorDetail } from '../utils/errors.js';
-
-export { formatErrorDetail };
-
 export default function ErrorDisplay({ message, detail, className = '' }) {
   if (!message && !detail) return null;
   const isDev = import.meta.env.DEV;

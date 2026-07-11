@@ -9,7 +9,6 @@ export default function ImageUpload({ onDone }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [errorDetail, setErrorDetail] = useState(null);
-  const [warnings, setWarnings] = useState([]);
   const inputRef = useRef(null);
 
   const handleFileChange = async (e) => {
@@ -18,7 +17,6 @@ export default function ImageUpload({ onDone }) {
 
     setError(null);
     setErrorDetail(null);
-    setWarnings([]);
 
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
       setError(getUserMessage('WRONG_FORMAT'));
@@ -33,7 +31,6 @@ export default function ImageUpload({ onDone }) {
     try {
       const data = await validateImage(file);
       const mappedWarnings = (data.warnings || []).map((code) => WARNING_MESSAGES[code] || code);
-      setWarnings(mappedWarnings);
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
       onDone(file, url, mappedWarnings);
@@ -87,14 +84,6 @@ export default function ImageUpload({ onDone }) {
       </p>
 
       <ErrorDisplay message={error} detail={errorDetail} />
-
-      {warnings.length > 0 && (
-        <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
-          {warnings.map((msg) => (
-            <p key={msg} className="text-amber-900 text-sm">{msg}</p>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

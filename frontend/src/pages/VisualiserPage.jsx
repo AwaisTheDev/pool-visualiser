@@ -13,6 +13,7 @@ export default function VisualiserPage({ embedConfig }) {
   const [step, setStep] = useState(1);
   const [uploadFile, setUploadFile] = useState(null);
   const [uploadPreviewUrl, setUploadPreviewUrl] = useState(null);
+  const [uploadWarnings, setUploadWarnings] = useState([]);
   const [material, setMaterial] = useState('');
   const [colour, setColour] = useState('');
   const [generatedUrl, setGeneratedUrl] = useState(null);
@@ -26,9 +27,10 @@ export default function VisualiserPage({ embedConfig }) {
 
   const goBack = useCallback(() => setStep((s) => Math.max(1, s - 1)), []);
 
-  const handleUploadDone = useCallback((file, previewUrl) => {
+  const handleUploadDone = useCallback((file, previewUrl, warnings = []) => {
     setUploadFile(file);
     setUploadPreviewUrl(previewUrl);
+    setUploadWarnings(warnings);
     setGeneratedUrl(null);
     setGeneratedBlob(null);
     setStep(2);
@@ -40,9 +42,10 @@ export default function VisualiserPage({ embedConfig }) {
     setStep(3);
   }, []);
 
-  const handleReplaceImage = useCallback((file, previewUrl) => {
+  const handleReplaceImage = useCallback((file, previewUrl, warnings = []) => {
     setUploadFile(file);
     setUploadPreviewUrl(previewUrl);
+    setUploadWarnings(warnings);
     setGeneratedUrl(null);
     setGeneratedBlob(null);
     setShowQuoteModal(false);
@@ -86,6 +89,7 @@ export default function VisualiserPage({ embedConfig }) {
           <StyleAndGenerateStep
             uploadFile={uploadFile}
             uploadPreviewUrl={uploadPreviewUrl}
+            uploadWarnings={uploadWarnings}
             material={material}
             colour={colour}
             onMaterialChange={setMaterial}

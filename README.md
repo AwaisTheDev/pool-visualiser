@@ -21,7 +21,10 @@ cd frontend && npm run dev   # http://localhost:5173
 
 ## Deploy
 
-**Vercel (frontend) + Render (backend):** see [DEPLOY.md](./DEPLOY.md)
+**Live:** [pool-visualiser-olive.vercel.app](https://pool-visualiser-olive.vercel.app) · API: `pool-visualiser-api.onrender.com`
+
+Step-by-step guide: **[DEPLOY.md](./DEPLOY.md)**  
+`frontend/dist/` is not committed — Vercel builds from source.
 
 ## Project structure
 

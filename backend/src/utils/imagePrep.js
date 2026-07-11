@@ -39,10 +39,6 @@ export async function qualityChecks(buffer) {
   }
 
   const mean = grey.reduce((a, b) => a + b, 0) / pixels;
-  let variance = 0;
-  for (let i = 0; i < pixels; i++) variance += (grey[i] - mean) ** 2;
-  variance /= pixels;
-
   const laplacianVariance = approximateLaplacianVariance(grey, width, height);
   if (laplacianVariance < 100) warnings.push('BLUR');
   if (mean < 40) warnings.push('DARK');

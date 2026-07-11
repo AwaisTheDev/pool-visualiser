@@ -1,8 +1,12 @@
 # Pool Visualiser -- Product Requirements Document
 
-**Version:** 1.2  
+> **Note (v2, July 2026):** The shipped product is a **3-step flow** (Upload → Style & Generate → Result).  
+> Mask/selection (Konva, SAM) was removed. AI generation uses prompt-based deck renovation only.  
+> For current architecture and deploy steps, see [README.md](./README.md) and [DEPLOY.md](./DEPLOY.md).
+
+**Version:** 1.2 (historical spec; partially superseded)  
 **Date:** February 2026  
-**Status:** Ready for Development
+**Status:** v2 in production
 
 ---
 

@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { generateImage, validateImage } from '../../api/index.js';
-import { ACCEPTED_IMAGE_INPUT, PHOTO_ASPECT_RATIO } from '../../constants.js';
+import { ACCEPTED_IMAGE_INPUT, PHOTO_ASPECT_RATIO, WARNING_MESSAGES } from '../../constants.js';
 import { useGenerationProgress } from '../../hooks/useGenerationProgress.js';
 import { getUserMessage, formatErrorDetail } from '../../utils/errors.js';
 import { incrementGenerationCount } from '../../utils/generationLimit.js';
@@ -11,6 +11,7 @@ import GenerationOverlay from './GenerationOverlay.jsx';
 export default function StyleAndGenerateStep({
   uploadFile,
   uploadPreviewUrl,
+  uploadWarnings = [],
   material,
   colour,
   onMaterialChange,
@@ -67,7 +68,7 @@ export default function StyleAndGenerateStep({
 
     try {
       const data = await validateImage(file);
-      onReplaceImage(file, URL.createObjectURL(file), data.warnings || []);
+      onReplaceImage(file, URL.createObjectURL(file), (data.warnings || []).map((code) => WARNING_MESSAGES[code] || code));
     } catch (err) {
       setError(getUserMessage(err.message) || 'Validation failed. Please try again.');
       setErrorDetail(formatErrorDetail(err));
@@ -103,6 +104,14 @@ export default function StyleAndGenerateStep({
         </p>
 
         <ErrorDisplay message={error} detail={errorDetail} />
+
+        {uploadWarnings.length > 0 && (
+          <div className="p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-2">
+            {uploadWarnings.map((msg) => (
+              <p key={msg} className="text-amber-900 text-sm">{msg}</p>
+            ))}
+          </div>
+        )}
 
         {atLimit ? (
           <div className="space-y-3">

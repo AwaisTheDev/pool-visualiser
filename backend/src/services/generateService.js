@@ -8,7 +8,7 @@ const MAX_AUTO_RETRY = 1;
 const NANO_BANANA_MODEL =
   'google/nano-banana-pro:99256cc418d9ac41854575e2f1c8846ce2defd0c0fb6ff2d5cbc3c826be75bc8';
 
-export function buildPrompt(material, colour) {
+function buildPrompt(material, colour) {
   return `
     Renovate only the pool deck surface in this photo.
     Apply a ${colour} ${material} to the pool surround and coping.
