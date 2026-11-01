@@ -1,13 +1,40 @@
 import multer from 'multer';
+import path from 'path';
 
 const MAX_SIZE = 10 * 1024 * 1024;
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/heic', 'image/heif'];
+
+const ALLOWED_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/webp',
+  'image/heic',
+  'image/heif',
+  'image/heic-sequence',
+  'image/heif-sequence',
+]);
+
+const ALLOWED_EXT = new Set(['.jpg', '.jpeg', '.png', '.webp', '.heic', '.heif']);
+
+function hasAllowedExtension(filename = '') {
+  return ALLOWED_EXT.has(path.extname(filename).toLowerCase());
+}
 
 const fileFilter = (_req, file, cb) => {
-  if (!ALLOWED_TYPES.includes(file.mimetype)) {
-    return cb(new Error('WRONG_FORMAT'), false);
+  const mime = (file.mimetype || '').toLowerCase();
+  const name = file.originalname || '';
+
+  // Mobile browsers often send an empty MIME type or octet-stream for camera-roll photos.
+  if (ALLOWED_TYPES.has(mime)) {
+    return cb(null, true);
   }
-  cb(null, true);
+  if ((!mime || mime === 'application/octet-stream') && hasAllowedExtension(name)) {
+    return cb(null, true);
+  }
+  if (hasAllowedExtension(name)) {
+    return cb(null, true);
+  }
+  return cb(new Error('WRONG_FORMAT'), false);
 };
 
 export const uploadSingle = multer({

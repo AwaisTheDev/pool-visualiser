@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { uploadSingle, uploadErrorHandler } from '../middleware/upload.js';
 import { generateLimiter } from '../middleware/rateLimit.js';
+import { normalizeUploadBuffer } from '../services/imageService.js';
 import { generateImage } from '../services/generateService.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { devErrorPayload } from '../middleware/errorHandler.js';
@@ -25,7 +26,8 @@ router.post(
     }
 
     try {
-      const { buffer, retried } = await generateImage(imageFile.buffer, material, colour);
+      const normalized = await normalizeUploadBuffer(imageFile.buffer);
+      const { buffer, retried } = await generateImage(normalized, material, colour);
       res.set('Content-Type', 'image/png');
       res.set('X-Retried', retried ? '1' : '0');
       res.send(buffer);

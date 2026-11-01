@@ -1,5 +1,5 @@
 export const ERROR_MESSAGES = {
-  WRONG_FORMAT: 'Please upload a JPG or PNG photo.',
+  WRONG_FORMAT: 'Please upload a JPG, PNG, WebP, or HEIC photo.',
   FILE_TOO_LARGE: 'Your photo is too large. Please use an image under 10MB.',
   LOW_RESOLUTION: 'Your photo is too low quality. Please use a clearer image.',
   RATE_LIMIT: 'Our image generator is busy. Please wait a moment and try again.',

@@ -3,8 +3,10 @@ import { generateImage, validateImage } from '../../api/index.js';
 import { ACCEPTED_IMAGE_INPUT, PHOTO_ASPECT_RATIO, WARNING_MESSAGES } from '../../constants.js';
 import { useGenerationProgress } from '../../hooks/useGenerationProgress.js';
 import { getUserMessage, formatErrorDetail } from '../../utils/errors.js';
+import { getImageFileError, previewUrlFromValidate } from '../../utils/imageFile.js';
 import { incrementGenerationCount } from '../../utils/generationLimit.js';
 import ErrorDisplay from '../ErrorDisplay.jsx';
+import PreparingOverlay from '../Upload/PreparingOverlay.jsx';
 import StylePicker from '../Style/StylePicker.jsx';
 import GenerationOverlay from './GenerationOverlay.jsx';
 
@@ -62,13 +64,25 @@ export default function StyleAndGenerateStep({
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setReplaceLoading(true);
     setError(null);
     setErrorDetail(null);
 
+    const fileError = getImageFileError(file);
+    if (fileError) {
+      setError(getUserMessage(fileError));
+      e.target.value = '';
+      return;
+    }
+
+    setReplaceLoading(true);
+
     try {
       const data = await validateImage(file);
-      onReplaceImage(file, URL.createObjectURL(file), (data.warnings || []).map((code) => WARNING_MESSAGES[code] || code));
+      onReplaceImage(
+        file,
+        previewUrlFromValidate(data, file),
+        (data.warnings || []).map((code) => WARNING_MESSAGES[code] || code)
+      );
     } catch (err) {
       setError(getUserMessage(err.message) || 'Validation failed. Please try again.');
       setErrorDetail(formatErrorDetail(err));
@@ -161,6 +175,7 @@ export default function StyleAndGenerateStep({
         )}
       </div>
 
+      {replaceLoading && <PreparingOverlay />}
       {loading && <GenerationOverlay message={message} progress={progress} elapsedSec={elapsedSec} />}
     </div>
   );

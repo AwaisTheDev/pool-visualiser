@@ -3,12 +3,24 @@ import sharp from 'sharp';
 const MIN_WIDTH = 800;
 const MIN_HEIGHT = 600;
 const GEN_SIZE = 1024;
+const QUALITY_CHECK_SIZE = 800;
+const PREVIEW_SIZE = 1280;
+
+/**
+ * Auto-orient via EXIF then return usable sharp instance + metadata.
+ * Critical for phone photos that store rotation in EXIF only.
+ */
+async function orientedImage(buffer) {
+  const image = sharp(buffer).rotate();
+  const meta = await image.metadata();
+  return { image, meta };
+}
 
 /**
  * Validate resolution (min 800x600). Returns metadata or throws.
  */
 export async function validateResolution(buffer) {
-  const meta = await sharp(buffer).metadata();
+  const { meta } = await orientedImage(buffer);
   if (!meta.width || !meta.height) throw new Error('Unable to read image dimensions.');
   if (meta.width < MIN_WIDTH || meta.height < MIN_HEIGHT) {
     throw new Error('LOW_RESOLUTION');
@@ -17,18 +29,22 @@ export async function validateResolution(buffer) {
 }
 
 /**
- * Run quality checks (blur, brightness, pool visibility). Returns warnings array.
+ * Run quality checks (blur, brightness). Returns warnings array.
+ * Downscales first so large phone photos stay fast and memory-safe.
  */
 export async function qualityChecks(buffer) {
   const warnings = [];
-  const image = sharp(buffer);
-  const { width, height } = await image.metadata();
-  const pixels = width * height;
+  const image = sharp(buffer)
+    .rotate()
+    .resize(QUALITY_CHECK_SIZE, QUALITY_CHECK_SIZE, { fit: 'inside', withoutEnlargement: true });
 
-  const { data } = await image
+  const { data, info } = await image
     .raw()
     .ensureAlpha()
     .toBuffer({ resolveWithObject: true });
+
+  const { width, height } = info;
+  const pixels = width * height;
 
   const grey = new Float64Array(pixels);
   for (let i = 0; i < pixels; i++) {
@@ -62,10 +78,22 @@ function approximateLaplacianVariance(grey, width, height) {
 }
 
 /**
+ * Build a browser-safe JPEG preview (handles HEIC + EXIF orientation).
+ */
+export async function preparePreview(buffer) {
+  return sharp(buffer)
+    .rotate()
+    .resize(PREVIEW_SIZE, PREVIEW_SIZE, { fit: 'inside', withoutEnlargement: true })
+    .jpeg({ quality: 85, mozjpeg: true })
+    .toBuffer();
+}
+
+/**
  * Resize image to 1024x1024 (fit inside) for API. Returns PNG buffer.
  */
 export async function prepareForApi(imageBuffer) {
-  return await sharp(imageBuffer)
+  return sharp(imageBuffer)
+    .rotate()
     .resize(GEN_SIZE, GEN_SIZE, { fit: 'inside', withoutEnlargement: false })
     .png()
     .toBuffer();

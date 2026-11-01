@@ -1,8 +1,10 @@
 import { useState, useRef } from 'react';
 import { validateImage } from '../../api/index.js';
-import { ACCEPTED_IMAGE_INPUT, ACCEPTED_IMAGE_TYPES, MAX_UPLOAD_BYTES, WARNING_MESSAGES } from '../../constants.js';
+import { ACCEPTED_IMAGE_INPUT, WARNING_MESSAGES } from '../../constants.js';
 import { getUserMessage, formatErrorDetail } from '../../utils/errors.js';
+import { getImageFileError, previewUrlFromValidate } from '../../utils/imageFile.js';
 import ErrorDisplay from '../ErrorDisplay.jsx';
+import PreparingOverlay from './PreparingOverlay.jsx';
 
 export default function ImageUpload({ onDone }) {
   const [previewUrl, setPreviewUrl] = useState(null);
@@ -18,12 +20,10 @@ export default function ImageUpload({ onDone }) {
     setError(null);
     setErrorDetail(null);
 
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      setError(getUserMessage('WRONG_FORMAT'));
-      return;
-    }
-    if (file.size > MAX_UPLOAD_BYTES) {
-      setError(getUserMessage('FILE_TOO_LARGE'));
+    const fileError = getImageFileError(file);
+    if (fileError) {
+      setError(getUserMessage(fileError));
+      e.target.value = '';
       return;
     }
 
@@ -31,7 +31,7 @@ export default function ImageUpload({ onDone }) {
     try {
       const data = await validateImage(file);
       const mappedWarnings = (data.warnings || []).map((code) => WARNING_MESSAGES[code] || code);
-      const url = URL.createObjectURL(file);
+      const url = previewUrlFromValidate(data, file);
       setPreviewUrl(url);
       onDone(file, url, mappedWarnings);
     } catch (err) {
@@ -39,6 +39,7 @@ export default function ImageUpload({ onDone }) {
       setErrorDetail(formatErrorDetail(err));
     } finally {
       setLoading(false);
+      e.target.value = '';
     }
   };
 
@@ -51,8 +52,8 @@ export default function ImageUpload({ onDone }) {
 
       <div
         className="border-2 border-dashed border-slate-300 rounded-2xl p-8 md:p-10 text-center hover:border-brand hover:bg-slate-50/70 transition-all cursor-pointer"
-        onClick={() => inputRef.current?.click()}
-        onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
+        onClick={() => !loading && inputRef.current?.click()}
+        onKeyDown={(e) => e.key === 'Enter' && !loading && inputRef.current?.click()}
         role="button"
         tabIndex={0}
       >
@@ -64,16 +65,21 @@ export default function ImageUpload({ onDone }) {
           onChange={handleFileChange}
           disabled={loading}
         />
-        {loading && <p className="text-slate-600 font-medium">Preparing your photo…</p>}
-        {!loading && !previewUrl && (
+        {!previewUrl && (
           <div className="space-y-2">
             <p className="text-slate-700 font-medium">Drop photo here or tap to browse</p>
-            <p className="text-sm text-slate-500">Use a clear photo of the pool area (JPG, PNG or HEIC, max 10MB)</p>
+            <p className="text-sm text-slate-500">
+              Use a clear photo of the pool area (JPG, PNG, WebP or HEIC, max 10MB)
+            </p>
           </div>
         )}
-        {!loading && previewUrl && (
+        {previewUrl && (
           <div className="space-y-2">
-            <img src={previewUrl} alt="Upload preview" className="max-h-72 mx-auto rounded-xl object-contain border border-slate-200 shadow-sm" />
+            <img
+              src={previewUrl}
+              alt="Upload preview"
+              className="max-h-72 mx-auto rounded-xl object-contain border border-slate-200 shadow-sm"
+            />
             <p className="text-sm text-slate-500">Tap to change photo</p>
           </div>
         )}
@@ -84,6 +90,8 @@ export default function ImageUpload({ onDone }) {
       </p>
 
       <ErrorDisplay message={error} detail={errorDetail} />
+
+      {loading && <PreparingOverlay />}
     </div>
   );
 }
